@@ -1,8 +1,10 @@
 const containerPersonagens = document.getElementById("container-personagens")
 const formPersonagem = document.getElementById("form-personagem")
 const btnCarregarMais = document.getElementById("btn-carregar-mais")
+const input = document.getElementById("name")
 let paginaAtual = 1
 let nomeAtual = ""
+let temporizador
 
 btnCarregarMais.addEventListener("click", async e => {
     e.preventDefault()
@@ -13,19 +15,23 @@ btnCarregarMais.addEventListener("click", async e => {
     })
 })
 
-formPersonagem.addEventListener("submit", async e => {
-    e.preventDefault()
-    const nomePersonagem = document.getElementById("name").value
-    const listaPersonagens = await buscarPersonagem(nomePersonagem)
-    nomeAtual = nomePersonagem
-    paginaAtual = 1
-    containerPersonagens.innerHTML = ""
-    if (listaPersonagens.length > 0) {
-        listaPersonagens.forEach(personagem => {
-            criarCardPersonagem(personagem);
-        });
-    }
-    
+input.addEventListener("input", () => {
+    clearTimeout(temporizador)
+
+    temporizador = setTimeout(async () => {
+        const nomePersonagem = input.value
+        
+        const listaPersonagens = await buscarPersonagem(nomePersonagem)
+        nomeAtual = nomePersonagem
+        paginaAtual = 1
+        containerPersonagens.innerHTML = ""
+
+        if (listaPersonagens.length > 0) {
+            listaPersonagens.forEach(personagem => {
+                criarCardPersonagem(personagem)
+            });
+        }
+    }, 500) 
 })
 
 async function buscarPersonagem(nome = "", pagina = 1) {
